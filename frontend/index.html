@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northbridge University — Secure College Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-shield" aria-hidden="true">NB</div>
+        <div>
+          <h1>Northbridge Secure College Portal</h1>
+          <p class="subtitle">AppSec-Hardened Academic &amp; Audit Platform</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="health-pill" class="pill pill-neutral">Checking API...</span>
+        <div id="session-bar" class="session-bar hidden">
+          <span id="session-user-label" class="session-user"></span>
+          <span id="session-role-badge" class="badge"></span>
+          <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alert-banner" class="alert hidden" role="alert"></div>
+
+      <!-- Unauthenticated View -->
+      <section id="auth-section" class="auth-grid">
+        <div class="card">
+          <div class="tabs">
+            <button id="tab-login" type="button" class="tab-btn active">Sign In</button>
+            <button id="tab-register" type="button" class="tab-btn">Student Registration</button>
+          </div>
+
+          <form id="login-form" class="form-stack">
+            <label class="field">
+              <span>Username</span>
+              <input id="login-username" name="username" type="text" autocomplete="username" required placeholder="e.g. student_alice">
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+            </label>
+            <button type="submit" class="btn btn-primary">Authenticate (HS256 JWT)</button>
+          </form>
+
+          <form id="register-form" class="form-stack hidden">
+            <label class="field">
+              <span>Username</span>
+              <input id="reg-username" name="username" type="text" required minlength="3" maxlength="40" placeholder="j_smith26">
+            </label>
+            <label class="field">
+              <span>University Email</span>
+              <input id="reg-email" name="email" type="email" required placeholder="jordan.smith@northbridge.edu.example">
+            </label>
+            <label class="field">
+              <span>Full Name</span>
+              <input id="reg-fullname" name="full_name" type="text" required minlength="2" placeholder="Jordan Smith">
+            </label>
+            <label class="field">
+              <span>Department</span>
+              <input id="reg-department" name="department" type="text" required value="Computer Science">
+            </label>
+            <label class="field">
+              <span>Password (10+ chars, upper/lower/digit)</span>
+              <input id="reg-password" name="password" type="password" required minlength="10" placeholder="StrongPass#2026">
+            </label>
+            <button type="submit" class="btn btn-primary">Create Student Account</button>
+          </form>
+        </div>
+
+        <aside class="card card-muted">
+          <h2>Security Controls &amp; Demo Personas</h2>
+          <p class="muted-text">
+            Every request enforces per-user salted PBKDF2-HMAC-SHA256 verification, HS256 JWT checks,
+            strict RBAC + object-level anti-IDOR guards, sliding-window rate limiting, and immutable audit logging.
+          </p>
+          <div class="persona-list">
+            <button type="button" class="persona-btn" data-user="student_alice" data-pass="StudentPass#2026!">
+              <strong>Student: Alice Lin</strong>
+              <span>Role: student (STU-2026-101)</span>
+            </button>
+            <button type="button" class="persona-btn" data-user="student_bob" data-pass="StudentPass#2026!">
+              <strong>Student: Bob Patel</strong>
+              <span>Role: student (STU-2026-102)</span>
+            </button>
+            <button type="button" class="persona-btn" data-user="prof_turing" data-pass="FacultySec#2026!">
+              <strong>Faculty: Dr. Arthur Mercer</strong>
+              <span>Role: faculty (CS-401, CS-315)</span>
+            </button>
+            <button type="button" class="persona-btn" data-user="admin_sec" data-pass="AdminPortal#2026!">
+              <strong>Admin: Elena Vance</strong>
+              <span>Role: admin (SecOps &amp; Audit)</span>
+            </button>
+          </div>
+          <p class="hint-text">Click a synthetic persona to populate the login form, then click Authenticate.</p>
+        </aside>
+      </section>
+
+      <!-- Authenticated Role-Scoped Portal -->
+      <section id="portal-section" class="portal-stack hidden">
+        <div class="stats-row" id="summary-cards"></div>
+
+        <div class="nav-pills" id="portal-nav">
+          <button type="button" class="nav-pill active" data-panel="records-panel">Academic Records</button>
+          <button type="button" class="nav-pill" data-panel="courses-panel">Courses</button>
+          <button type="button" class="nav-pill role-faculty role-admin hidden" data-panel="students-panel">Students</button>
+          <button type="button" class="nav-pill role-admin hidden" data-panel="audit-panel">Security Audit Log</button>
+          <button type="button" class="nav-pill role-admin hidden" data-panel="lockouts-panel">Lockout Alerts</button>
+          <button type="button" class="nav-pill" data-panel="appsec-panel">AppSec Probe Lab</button>
+        </div>
+
+        <!-- Academic Records Panel -->
+        <div id="records-panel" class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2>Role-Scoped Academic Records</h2>
+              <p class="muted-text" id="records-scope-desc">Viewing authorized records.</p>
+            </div>
+            <button id="refresh-records-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Grade</th>
+                  <th>GPA</th>
+                  <th>Attendance</th>
+                  <th>Standing</th>
+                  <th>Faculty Notes</th>
+                  <th class="role-faculty role-admin hidden" id="records-action-col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Edit Record Drawer (Faculty / Admin) -->
+        <div id="edit-record-card" class="card hidden">
+          <div class="panel-header">
+            <h3 id="edit-record-title">Update Academic Record</h3>
+            <button id="cancel-edit-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          </div>
+          <form id="edit-record-form" class="form-grid">
+            <input type="hidden" id="edit-record-id">
+            <label class="field">
+              <span>Grade</span>
+              <select id="edit-grade" required>
+                <option value="A+">A+</option>
+                <option value="A">A</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B">B</option>
+                <option value="B-">B-</option>
+                <option value="C+">C+</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="F">F</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>GPA Points (0.0 - 4.0)</span>
+              <input id="edit-gpa" type="number" step="0.1" min="0" max="4" required>
+            </label>
+            <label class="field">
+              <span>Attendance %</span>
+              <input id="edit-attendance" type="number" step="0.5" min="0" max="100" required>
+            </label>
+            <label class="field">
+              <span>Academic Standing</span>
+              <input id="edit-standing" type="text" required maxlength="60">
+            </label>
+            <label class="field field-full">
+              <span>Faculty Notes (XSS/SQLi Sanitized)</span>
+              <textarea id="edit-notes" rows="2" maxlength="500"></textarea>
+            </label>
+            <div class="field-full">
+              <button type="submit" class="btn btn-primary">Save Grade Update</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Courses Panel -->
+        <div id="courses-panel" class="card panel hidden">
+          <div class="panel-header">
+            <h2>Scoped Course Catalog</h2>
+            <button id="refresh-courses-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Title</th>
+                  <th>Department</th>
+                  <th>Credits</th>
+                  <th>Semester</th>
+                  <th>Instructor</th>
+                </tr>
+              </thead>
+              <tbody id="courses-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Students / Users Panel -->
+        <div id="students-panel" class="card panel hidden">
+          <div class="panel-header">
+            <h2>Authorized Student / User Directory</h2>
+            <button id="refresh-students-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Student Code</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Security Audit Log Panel (Admin Only) -->
+        <div id="audit-panel" class="card panel hidden">
+          <div class="panel-header">
+            <div>
+              <h2>Immutable Security Audit Log</h2>
+              <p class="muted-text">Append-only SQLite trigger protection + SHA-256 hash chain.</p>
+            </div>
+            <div class="inline-actions">
+              <select id="audit-severity-filter" aria-label="Filter by severity">
+                <option value="">All Severities</option>
+                <option value="INFO">INFO</option>
+                <option value="WARN">WARN</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+              <button id="verify-chain-btn" type="button" class="btn btn-primary btn-sm">Verify Hash Chain</button>
+              <button id="refresh-audit-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+            </div>
+          </div>
+          <div id="chain-verify-banner" class="alert hidden"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Event</th>
+                  <th>Severity</th>
+                  <th>Actor</th>
+                  <th>Target</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                  <th>Hash (Prefix)</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lockout Alerts Panel (Admin Only) -->
+        <div id="lockouts-panel" class="card panel hidden">
+          <div class="panel-header">
+            <div>
+              <h2>Active Brute-Force Lockout Alerts</h2>
+              <p class="muted-text">Sliding-window rate limiter active blocks (HTTP 429).</p>
+            </div>
+            <button id="refresh-lockouts-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Client IP</th>
+                  <th>Failed Attempts</th>
+                  <th>Remaining (s)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="lockouts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- AppSec Interactive Verification Lab -->
+        <div id="appsec-panel" class="card panel hidden">
+          <div class="panel-header">
+            <div>
+              <h2>AppSec Guardrail Probe</h2>
+              <p class="muted-text">Verify object-level IDOR blocking and RBAC enforcement directly from your active session.</p>
+            </div>
+          </div>
+          <div class="probe-grid">
+            <div class="probe-box">
+              <h3>Test Cross-Student IDOR Guard</h3>
+              <p class="muted-text">Request <code>/api/students/{id}/records</code> for any student ID.</p>
+              <div class="inline-actions">
+                <input id="idor-student-id" type="number" min="1" value="5" aria-label="Target student ID">
+                <button id="run-idor-probe-btn" type="button" class="btn btn-primary btn-sm">Run IDOR Probe</button>
+              </div>
+            </div>
+            <div class="probe-box">
+              <h3>Test Privileged Admin Endpoint</h3>
+              <p class="muted-text">Request <code>/api/audit-logs</code> with your current role token.</p>
+              <button id="run-rbac-probe-btn" type="button" class="btn btn-secondary btn-sm">Probe /api/audit-logs</button>
+            </div>
+          </div>
+          <pre id="probe-output" class="code-output">Probe output will appear here...</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

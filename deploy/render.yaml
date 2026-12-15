@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: secure-college-portal
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PORTAL_ENV
+        value: production
+      - key: PORTAL_JWT_SECRET
+        generateValue: true
+      - key: PORTAL_PBKDF2_ITERATIONS
+        value: "310000"
+      - key: PORTAL_SEED_ON_STARTUP
+        value: "true"

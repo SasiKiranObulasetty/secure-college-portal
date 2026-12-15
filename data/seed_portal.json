@@ -1,0 +1,118 @@
+{
+  "users": [
+    {
+      "username": "admin_sec",
+      "email": "secops@northbridge.edu.example",
+      "full_name": "Elena Vance",
+      "role": "admin",
+      "department": "Information Security",
+      "student_code": null,
+      "demo_password_env": "PORTAL_DEMO_ADMIN_PASS",
+      "demo_password_fallback": "AdminPortal#2026!"
+    },
+    {
+      "username": "prof_turing",
+      "email": "a.mercer@northbridge.edu.example",
+      "full_name": "Dr. Arthur Mercer",
+      "role": "faculty",
+      "department": "Computer Science",
+      "student_code": null,
+      "demo_password_env": "PORTAL_DEMO_FACULTY_PASS",
+      "demo_password_fallback": "FacultySec#2026!"
+    },
+    {
+      "username": "prof_lovelace",
+      "email": "n.okafor@northbridge.edu.example",
+      "full_name": "Dr. Nadia Okafor",
+      "role": "faculty",
+      "department": "Cybersecurity",
+      "student_code": null,
+      "demo_password_env": "PORTAL_DEMO_FACULTY_PASS",
+      "demo_password_fallback": "FacultySec#2026!"
+    },
+    {
+      "username": "student_alice",
+      "email": "alice.lin@northbridge.edu.example",
+      "full_name": "Alice Lin",
+      "role": "student",
+      "department": "Computer Science",
+      "student_code": "STU-2026-101",
+      "demo_password_env": "PORTAL_DEMO_STUDENT_PASS",
+      "demo_password_fallback": "StudentPass#2026!"
+    },
+    {
+      "username": "student_bob",
+      "email": "bob.patel@northbridge.edu.example",
+      "full_name": "Bob Patel",
+      "role": "student",
+      "department": "Cybersecurity",
+      "student_code": "STU-2026-102",
+      "demo_password_env": "PORTAL_DEMO_STUDENT_PASS",
+      "demo_password_fallback": "StudentPass#2026!"
+    }
+  ],
+  "courses": [
+    {
+      "course_code": "CS-401",
+      "title": "Application Security & Threat Modeling",
+      "department": "Computer Science",
+      "credits": 4,
+      "semester": "Fall 2026",
+      "faculty_username": "prof_turing"
+    },
+    {
+      "course_code": "CS-315",
+      "title": "Database Systems & Access Control",
+      "department": "Computer Science",
+      "credits": 3,
+      "semester": "Fall 2026",
+      "faculty_username": "prof_turing"
+    },
+    {
+      "course_code": "SEC-420",
+      "title": "Applied Cryptography & Network Defense",
+      "department": "Cybersecurity",
+      "credits": 4,
+      "semester": "Fall 2026",
+      "faculty_username": "prof_lovelace"
+    }
+  ],
+  "academic_records": [
+    {
+      "student_username": "student_alice",
+      "course_code": "CS-401",
+      "grade": "A",
+      "gpa_points": 4.0,
+      "attendance_pct": 96.5,
+      "academic_standing": "Dean's List",
+      "faculty_notes": "Strong threat modeling lab submission."
+    },
+    {
+      "student_username": "student_alice",
+      "course_code": "CS-315",
+      "grade": "A-",
+      "gpa_points": 3.7,
+      "attendance_pct": 93.0,
+      "academic_standing": "Good Standing",
+      "faculty_notes": "Clean parameterized query implementation."
+    },
+    {
+      "student_username": "student_bob",
+      "course_code": "SEC-420",
+      "grade": "B+",
+      "gpa_points": 3.3,
+      "attendance_pct": 91.0,
+      "academic_standing": "Good Standing",
+      "faculty_notes": "Solid HMAC verification benchmark report."
+    },
+    {
+      "student_username": "student_bob",
+      "course_code": "CS-401",
+      "grade": "B",
+      "gpa_points": 3.0,
+      "attendance_pct": 88.5,
+      "academic_standing": "Good Standing",
+      "faculty_notes": "Needs deeper review on RBAC edge cases."
+    }
+  ]
+}

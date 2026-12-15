@@ -1,0 +1,19 @@
+services:
+  secure-college-portal:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      PORTAL_ENV: production
+      PORTAL_JWT_SECRET: "${PORTAL_JWT_SECRET}"
+      PORTAL_DB_PATH: /app/data/college_portal.db
+    volumes:
+      - portal_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  portal_data:
